@@ -175,6 +175,9 @@ function PersistedSession({ lesson, document, original, trackerProgress, attempt
       {problem && <p className="form-error" role="alert">{problem}</p>}
       <p role="status">{saveStatus}</p>
     </section>}
+    {!standalone && progress.notes.trim() && <section className="print-only print-notes">
+      <h2>My notes</h2><p>{progress.notes}</p>
+    </section>}
   </div>;
 }
 

@@ -5,6 +5,7 @@ import { usesQuizAttempts } from "../engine/quiz";
 import type { Registry } from "../engine/registry";
 import { contracts, quizItem, range } from "./contracts";
 import { GradedQuiz } from "./graded-quiz";
+import { usePrinting } from "./print-mode";
 import { Button } from "./ui/button";
 
 type Answer = number | string;
@@ -116,19 +117,23 @@ function Steps({ labels, children, saved, save }: {
   labels: string[]; children: ReactNode[]; saved: Json; save: (value: Json) => void;
 }) {
   const [position, setPosition] = useState(() => typeof saved === "string" ? Math.max(0, labels.indexOf(saved)) : 0);
+  const printing = usePrinting();
   function advance(next: number) {
     setPosition(next);
     save(labels[next]);
   }
   if (labels.length !== children.length) return <p role="alert">Steps need one label per child.</p>;
   const active = Math.min(position, labels.length - 1);
+  // Every step stays mounted so printing can show them all without resetting widget state.
   return <section className="stack">
-    <p aria-live="polite"><strong>{labels[active]}</strong> · Step {active + 1} of {labels.length}</p>
-    {children[active]}
-    <div className="lesson-row">
+    {!printing && <p aria-live="polite"><strong>{labels[active]}</strong> · Step {active + 1} of {labels.length}</p>}
+    {children.map((child, i) => <div key={i} hidden={!printing && i !== active}>
+      {printing && <h3 className="print-section-label">Step {i + 1} of {labels.length} · {labels[i]}</h3>}{child}
+    </div>)}
+    {!printing && <div className="lesson-row">
       <Button variant="outline" disabled={active === 0} onClick={() => advance(active - 1)}>Previous</Button>
       <Button disabled={active === labels.length - 1} onClick={() => advance(active + 1)}>Next step</Button>
-    </div>
+    </div>}
   </section>;
 }
 

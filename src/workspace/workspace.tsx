@@ -6,7 +6,7 @@ import { Button } from "../components/ui/button";
 import { Icon } from "../playground/icons";
 import type { Folder, Lesson, LessonSummary, User } from "../server/contracts";
 import { AuthForm, Settings } from "./account";
-import { exportLesson, type LibraryData, RequestError, request } from "./api";
+import { exportLesson, exportLessonPdf, type LibraryData, RequestError, request } from "./api";
 import { LessonEditor, ManageItem, type Management, Revisions } from "./forms";
 import { folderPath } from "./library";
 import { LessonReader } from "./lesson-reader";
@@ -298,6 +298,10 @@ function Library({ user, initialLesson, signOut }: { user: User; initialLesson?:
                     event.currentTarget.closest("details")?.removeAttribute("open");
                     exportLesson(active.source, active.title);
                   }}>Export JSON</button>
+                  <button type="button" onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                    exportLessonPdf(active.title);
+                  }}>Export PDF</button>
                   <button type="button" onClick={(event) => {
                     event.currentTarget.closest("details")?.removeAttribute("open");
                     void showAction(() => setShowRevisions(true));

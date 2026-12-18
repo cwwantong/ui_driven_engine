@@ -138,3 +138,41 @@ describe("expressions and state", () => {
     expect(resolveScope(document, second.getState()).computed.physical).toBe(1152);
   });
 });
+
+describe("PDF export", () => {
+  it("lays out every tab and step while printing, then restores the single view", () => {
+    const text = (value: string) => ({ type: "text", props: { text: value } });
+    const document = valid({ ...minimal, root: { type: "container", children: [
+      { type: "tabs", props: { labels: ["Overview", "Detail"] }, children: [text("Tab one"), text("Tab two")] },
+      { type: "steps", props: { labels: ["Read", "Practice"] }, children: [text("Step one"), text("Step two")] },
+    ] } });
+    render(<DocumentRenderer document={document} registry={registry} session={createSession(document)} />);
+    expect(screen.getByText("Tab two").closest("[hidden]")).not.toBeNull();
+    expect(screen.getByText("Step two").closest("[hidden]")).not.toBeNull();
+
+    act(() => { window.dispatchEvent(new Event("beforeprint")); });
+    expect(screen.getByText("Tab two").closest("[hidden]")).toBeNull();
+    expect(screen.getByText("Step two").closest("[hidden]")).toBeNull();
+    expect(screen.getByText("Step 2 of 2 · Practice")).toBeTruthy();
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Next step" })).toBeNull();
+
+    act(() => { window.dispatchEvent(new Event("afterprint")); });
+    expect(screen.getByText("Tab two").closest("[hidden]")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Next step" })).toBeTruthy();
+  });
+});
+
+describe("code font", () => {
+  it("renders inline code and labelled code blocks from markdown and the code component", () => {
+    const document = valid({ ...minimal, root: { type: "container", children: [
+      { type: "markdown", props: { text: "- **Project** `sitetracker__Project__c`: checked\n\n```apex\nSystem.debug('hi');\n```" } },
+      { type: "code", props: { language: "sql", text: "SELECT Id FROM Account" } },
+    ] } });
+    render(<DocumentRenderer document={document} registry={registry} session={createSession(document)} />);
+    expect(screen.getByText("sitetracker__Project__c").tagName).toBe("CODE");
+    expect(screen.getByLabelText("apex code").textContent).toBe("System.debug('hi');");
+    expect(screen.getByLabelText("sql code").textContent).toBe("SELECT Id FROM Account");
+    expect(screen.getAllByRole("button", { name: "Copy" })).toHaveLength(2);
+  });
+});

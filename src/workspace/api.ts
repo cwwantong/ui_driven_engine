@@ -49,3 +49,12 @@ export function exportLesson(source: string, title: string) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+// Opens the browser print dialog, where Save as PDF writes the file. The print
+// stylesheet keeps only the lesson; browsers name the PDF after document.title.
+export function exportLessonPdf(title: string) {
+  const previous = document.title;
+  document.title = title;
+  window.addEventListener("afterprint", () => { document.title = previous; }, { once: true });
+  window.print();
+}

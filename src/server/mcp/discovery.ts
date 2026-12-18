@@ -7,6 +7,8 @@ import { required } from "../errors";
 const extraExamples: Record<string, Node> = {
   text: { type: "text", props: { text: "A short explanation." } },
   heading: { type: "heading", props: { text: "Memory protection" } },
+  markdown: { type: "markdown", props: { text: "Set **Base** (`base_register`) before reading `virtual_address`.\n\n- **Bound** `bound_register`: size of the legal range\n- **Fault** `SIGSEGV`: raised past the bound" } },
+  code: { type: "code", props: { language: "c", text: "int *p = malloc(sizeof *p);\n*p = 42;\nfree(p);" } },
   table: { type: "table", props: { caption: "Inputs", columns: ["Register", "Value"], rows: [["Base", "1024"]] } },
   row: { type: "row", children: [{ type: "text", props: { text: "Side by side" } }] },
   divider: { type: "divider" },
@@ -42,6 +44,7 @@ export function uiSchema() {
       'Use type "use" with props.name to render a named definition. Give persisted interactive components stable, unique IDs.',
       'For progressTracker, use literal properties and unique tracker, group and item IDs. Completion lives in the workspace and can be read with get_lesson_tracker_progress.',
       'For quiz authoring, grading question checks and autosaves individual answers and saves the completed attempt. Use a stable ID and literal multiple-choice questions. Discover quiz for other modes.',
+      'Code font: in markdown, wrap identifiers, API and field names, file paths and literal values in single backticks. For multi-line code use a code component with language, or a fenced markdown block (```lang). Plain text, heading, table and callout strings do not render code font.',
       'JSON supports declarative operations, fixed UI components and plain educational content. Validation also checks references, events, types and resource limits.',
     ],
   };

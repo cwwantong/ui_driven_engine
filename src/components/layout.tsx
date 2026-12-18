@@ -1,15 +1,17 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import type { Registry } from "../engine/registry";
 import { contracts } from "./contracts";
+import { usePrinting } from "./print-mode";
 
 function Tabs({ labels, children }: { labels: string[]; children: ReactNode[] }) {
   const id = useId();
   const [selected, setSelected] = useState(0);
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
+  const printing = usePrinting();
   if (!children.length || labels.length !== children.length) return <p role="alert">Tabs need one label per child.</p>;
   const active = Math.min(selected, labels.length - 1);
   return <>
-    <div className="tablist" role="tablist" aria-label="Lesson sections">
+    {!printing && <div className="tablist" role="tablist" aria-label="Lesson sections">
       {labels.map((name, i) => <button key={i} type="button" role="tab" id={`${id}-tab-${i}`}
         ref={(element) => { buttons.current[i] = element; }} aria-selected={i === active}
         aria-controls={`${id}-panel-${i}`} tabIndex={i === active ? 0 : -1} onClick={() => setSelected(i)}
@@ -23,9 +25,10 @@ function Tabs({ labels, children }: { labels: string[]; children: ReactNode[] })
           setSelected(indices[event.key]);
           buttons.current[indices[event.key]]?.focus();
         }}>{name}</button>)}
-    </div>
+    </div>}
     {children.map((child, i) => <div key={i} role="tabpanel" id={`${id}-panel-${i}`}
-      aria-labelledby={`${id}-tab-${i}`} hidden={i !== active} tabIndex={0}>{child}</div>)}
+      aria-labelledby={`${id}-tab-${i}`} hidden={!printing && i !== active} tabIndex={0}>
+      {printing && <h3 className="print-section-label">{labels[i]}</h3>}{child}</div>)}
   </>;
 }
 

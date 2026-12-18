@@ -68,7 +68,7 @@ Operators and argument counts:
 - Up to 40 scalars for `concat`, which also implements string interpolation. One string for `trim` or `lower`.
 - `radix` takes a safe integer and base 2–36 and returns uppercase digits. `parseRadix` takes a string and base 2–36 and returns a safe integer or null. Inputs can have a leading minus sign and no radix prefix.
 
-Keep sources within 256,000 characters, fewer than 20,001 JSON values, and 48 levels of nesting. State and expression identifiers match `[A-Za-z_][A-Za-z0-9_]{0,63}`. Component node IDs may also contain hyphens after the first character. Reserved prototype keys are rejected. Repeats support up to 100 items and the renderer expands up to 1,000 nodes per update. Computed and rendered expressions have work budgets. Marked reads a restricted set of Markdown tokens as React elements. Links appear as text, images as alternate text, and raw HTML is dropped. KaTeX uses trust disabled with bounded expansion. SVG rendering uses fixed elements and validated coordinates.
+Keep sources within 256,000 characters, fewer than 20,001 JSON values, and 48 levels of nesting. State and expression identifiers match `[A-Za-z_][A-Za-z0-9_]{0,63}`. Component node IDs may also contain hyphens after the first character. Reserved prototype keys are rejected. Repeats support up to 100 items and the renderer expands up to 1,000 nodes per update. Computed and rendered expressions have work budgets. Marked reads a restricted set of Markdown tokens as React elements. In `markdown`, single backticks render code font for identifiers, API names and literal values, and fenced blocks (```` ```lang ````) render the same code block as the `code` component. Other text properties render plain text. Links appear as text, images as alternate text, and raw HTML is dropped. KaTeX uses trust disabled with bounded expansion. SVG rendering uses fixed elements and validated coordinates.
 
 ## Component catalog
 
@@ -76,7 +76,7 @@ Fields listed with `?` are optional. Registered literal property schemas, includ
 
 | Components | Properties and interactions |
 | --- | --- |
-| `text`, `heading`, `markdown`, `code` | `text`. Heading adds `level?` 2–6. Code adds `language?`. |
+| `text`, `heading`, `markdown`, `code` | `text`. Heading adds `level?` 2–6. Code adds `language?`, shown as the block's label next to a Copy button. |
 | `formula` | `tex`, `display?` (true by default). |
 | `table` | `caption`, `columns` (text array), `rows` (text matrix matching the columns). |
 | `callout`, `divider` | Callout takes `text`, `title?`, `tone?`. Divider takes no properties. |

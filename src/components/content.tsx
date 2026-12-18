@@ -1,9 +1,24 @@
-import { createElement, Fragment, type ReactNode } from "react";
+import { createElement, Fragment, useState, type ReactNode } from "react";
 import katex from "katex";
 import { marked, type Token, type Tokens } from "marked";
 import type { Registry } from "../engine/registry";
 
 import { contracts } from "./contracts";
+import { Button } from "./ui/button";
+
+function CodeBlock({ text, language }: { text: string; language?: string }) {
+  const [copied, setCopied] = useState(false);
+  return <figure className="code-block">
+    <figcaption className="code-block-header">
+      <span>{language || "Code"}</span>
+      <Button variant="ghost" onClick={() => void navigator.clipboard?.writeText(text).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }, () => undefined)}>{copied ? "Copied" : "Copy"}</Button>
+    </figcaption>
+    <pre className="code-body" aria-label={language ? `${language} code` : "Code"} tabIndex={0}><code>{text}</code></pre>
+  </figure>;
+}
 
 function markdown(tokens: Token[]): ReactNode[] {
   return tokens.map((token, index) => {
@@ -20,7 +35,11 @@ function markdown(tokens: Token[]): ReactNode[] {
       case "em": content = <em>{nested(token as Tokens.Em)}</em>; break;
       case "del": content = <del>{nested(token as Tokens.Del)}</del>; break;
       case "codespan": content = <code>{(token as Tokens.Codespan).text}</code>; break;
-      case "code": content = <pre><code>{(token as Tokens.Code).text}</code></pre>; break;
+      case "code": {
+        const code = token as Tokens.Code;
+        content = <CodeBlock text={code.text} language={code.lang?.trim().split(/\s+/)[0]} />;
+        break;
+      }
       case "blockquote": content = <blockquote>{markdown((token as Tokens.Blockquote).tokens)}</blockquote>; break;
       case "list": {
         const list = token as Tokens.List;
@@ -51,7 +70,7 @@ export function registerContent(registry: Registry) {
       ...contracts.markdown, render: ({ props }) => <div className="markdown">{markdown(marked.lexer(props.text))}</div>,
     })
     .register("code", {
-      ...contracts.code, render: ({ props }) => <pre aria-label={props.language ? `${props.language} code` : "Code"}><code>{props.text}</code></pre>,
+      ...contracts.code, render: ({ props }) => <CodeBlock text={props.text} language={props.language} />,
     })
     .register("formula", {
       ...contracts.formula, render: ({ props }) => {

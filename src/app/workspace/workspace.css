@@ -89,3 +89,17 @@
 .tracker-reader { max-width: 880px; min-width: 0; }
 .tracker-page-header { max-width: 880px; margin-bottom: 16px; }
 .tracker-page-header h1 { font-size: clamp(1.5rem, 3.2vw, 2.15rem); }
+
+/* PDF export. Kept last in this file so it overrides the two-column library
+   layout above; otherwise the lesson prints inside the sidebar's grid column. */
+@media print {
+  .app-header, .library-sidebar, .breadcrumbs, .reader-actions, .reader-progress, .notice,
+  .library-main > .form-error { display: none !important; }
+  .app-shell, .library-layout { display: block !important; min-height: 0; }
+  .library-main, .reader-body, .tracker-reader { width: 100%; max-width: none; margin: 0; padding: 0; }
+  /* The page margin itself, repeated on every printed page. */
+  .library-main { padding: 16mm 14mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .reader-body { border: 0; border-radius: 0; }
+  .reader-header { display: block; margin-bottom: 14px; }
+  .reader-header p { max-width: none; }
+}
