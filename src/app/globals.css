@@ -313,6 +313,13 @@ table:not(:has(caption)) thead th:last-child { border-top-right-radius: 9px; }
   .chart-visual svg { max-width: 100%; height: auto; }
   .formula, .table-wrap { overflow: visible; }
   .reader-body pre, .code-block pre.code-body { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .lesson-card, .question, .flashcard, .callout, .metric, .diagram, .chart, figure, tr { break-inside: avoid; }
-  h1, h2, h3 { break-after: avoid; }
+  /* Keep small blocks whole, but let cards and sections split between their
+     children; a card that must stay whole jumps pages and leaves a gap. */
+  .question, .flashcard, .callout, .metric, .diagram, .chart, figure, tr, li, pre { break-inside: avoid; }
+  h1, h2, h3, caption, thead { break-after: avoid; }
+  p { orphans: 3; widows: 3; }
+  .stack { gap: 10px; }
+  .lesson-card { padding: 12px 14px; }
+  /* Tall diagrams shrink (centered, proportional) so they fit beside other content. */
+  .diagram svg { max-height: 90mm; }
 }
